@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Api;
 
-use Illuminate\Contracts\Validation\Validator;
+use App\Http\Requests\Api\Concerns\RendersJsonValidationErrors;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
  * Base Form Request for API endpoints. Centralises error handling so failed
@@ -13,20 +12,5 @@ use Illuminate\Http\Exceptions\HttpResponseException;
  */
 abstract class ApiFormRequest extends FormRequest
 {
-    protected function failedValidation(Validator $validator): void
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'message' => 'The given data was invalid.',
-            'errors' => $validator->errors(),
-        ], 422));
-    }
-
-    protected function failedAuthorization(): void
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'message' => 'This action is unauthorized.',
-        ], 403));
-    }
+    use RendersJsonValidationErrors;
 }

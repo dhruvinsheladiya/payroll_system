@@ -89,53 +89,78 @@
 			]
 		},
 		{
-			"name": "Stubbed (pending core modules)",
-			"description": "Routed and Sanctum-protected, but return HTTP 501 until their owning modules (Steps 6–8) are implemented.",
+			"name": "Attendance",
 			"item": [
 				{
-					"name": "Get Attendance (501)",
+					"name": "List Attendance",
 					"request": {
 						"method": "GET",
 						"header": [ { "key": "Accept", "value": "application/json" } ],
 						"url": {
-							"raw": "{{base_url}}/api/attendance",
+							"raw": "{{base_url}}/api/attendance?from=&to=&per_page=15",
 							"host": [ "{{base_url}}" ],
-							"path": [ "api", "attendance" ]
-						}
+							"path": [ "api", "attendance" ],
+							"query": [
+								{ "key": "from", "value": "", "description": "Inclusive start date (YYYY-MM-DD)" },
+								{ "key": "to", "value": "", "description": "Inclusive end date (YYYY-MM-DD)" },
+								{ "key": "per_page", "value": "15" },
+								{ "key": "employee_id", "value": "", "description": "Staff only — narrow to one employee", "disabled": true }
+							]
+						},
+						"description": "Paginated AttendanceResource. An employee sees only their own records; staff (`view reports`) see everyone's and may filter by `employee_id`. Requires `view own data` or `view reports`."
 					}
 				},
 				{
-					"name": "Mark Attendance (501)",
+					"name": "Clock In / Out",
 					"request": {
 						"method": "POST",
 						"header": [
 							{ "key": "Accept", "value": "application/json" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"body": { "mode": "raw", "raw": "{}" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"action\": \"in\"\n}"
+						},
 						"url": {
 							"raw": "{{base_url}}/api/attendance",
 							"host": [ "{{base_url}}" ],
 							"path": [ "api", "attendance" ]
-						}
+						},
+						"description": "Clock in (`action: in`) or out (`action: out`) for the authenticated employee, via AttendanceService. Requires `mark attendance` + an employee profile. Business-rule conflicts (double clock-in, clock-out without clock-in) return 422."
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "Leave",
+			"item": [
 				{
-					"name": "Leave Request (501)",
+					"name": "Apply for Leave",
 					"request": {
 						"method": "POST",
 						"header": [
 							{ "key": "Accept", "value": "application/json" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"body": { "mode": "raw", "raw": "{}" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"leave_type\": \"casual\",\n    \"start_date\": \"2026-06-15\",\n    \"end_date\": \"2026-06-17\",\n    \"reason\": \"Family function\"\n}"
+						},
 						"url": {
 							"raw": "{{base_url}}/api/leave-request",
 							"host": [ "{{base_url}}" ],
 							"path": [ "api", "leave-request" ]
-						}
+						},
+						"description": "Submit a leave request (Pending) via LeaveService. Requires `apply leave` + an employee profile. `leave_type` ∈ casual|sick|paid|unpaid. Overlap with an existing pending/approved leave returns 422 on `start_date`."
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "Stubbed (pending core modules)",
+			"description": "Routed and Sanctum-protected, but returns HTTP 501 until the Payroll module (Step 8) is implemented.",
+			"item": [
 				{
 					"name": "Get Payroll (501)",
 					"request": {

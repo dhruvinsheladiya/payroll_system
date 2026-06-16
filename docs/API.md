@@ -102,17 +102,95 @@ Query params: `search` (code / name / email), `department` (id), `per_page`
 }
 ```
 
+### `GET /api/attendance` — `auth:sanctum` + permission `view own data` OR `view reports`
+
+Paginated attendance records, wrapped in `AttendanceResource`.
+
+- An **employee** sees only their own records.
+- **Staff** (`view reports` — HR Manager / Super Admin) see every employee's
+  records, each with a nested `employee` block, and may narrow to one person
+  with `employee_id`.
+
+Query params: `from`, `to` (inclusive `YYYY-MM-DD` date range), `employee_id`
+(staff only), `per_page` (default `15`).
+
+`200` response (staff view, truncated):
+```json
+{
+  "data": [
+    {
+      "id": 12,
+      "date": "2026-06-12",
+      "clock_in": "2026-06-12T09:05:00+00:00",
+      "clock_out": "2026-06-12T18:10:00+00:00",
+      "total_hours": "9.08",
+      "late_minutes": 5,
+      "overtime_hours": "1.08",
+      "status": "present",
+      "remarks": null,
+      "employee": { "id": 3, "employee_code": "EMP-0003", "name": "Rahul Mehta" }
+    }
+  ],
+  "links": { "…": "…" },
+  "meta": { "current_page": 1, "per_page": 15, "total": 1 },
+  "success": true,
+  "message": "Attendance retrieved."
+}
+```
+
+### `POST /api/attendance` — `auth:sanctum` + permission `mark attendance`
+
+Clock in or out for the authenticated employee. The clock logic lives in the
+shared `AttendanceService` (same as the web layer).
+
+Request:
+```json
+{ "action": "in" }   // or "out"
+```
+
+- `201` — `data` is the resulting `AttendanceResource` (message `Clocked in.` / `Clocked out.`).
+- `422` — `action` missing/invalid (validation), **or** a business-rule conflict
+  surfaced from the service:
+  - `You have already clocked in today.` (double clock-in)
+  - `You need to clock in before clocking out.` (clock-out without clock-in)
+  - `You have already clocked out today.`
+
+  Business-rule conflicts use the bare envelope (no `errors` bag):
+  ```json
+  { "success": false, "message": "You have already clocked in today." }
+  ```
+
+### `POST /api/leave-request` — `auth:sanctum` + permission `apply leave`
+
+Apply for leave. Field rules and the **overlap guard** are inherited from the web
+`StoreLeaveRequest`; the submission is delegated to the shared `LeaveService`.
+
+Request:
+```json
+{ "leave_type": "casual", "start_date": "2026-06-15", "end_date": "2026-06-17", "reason": "Family function" }
+```
+`leave_type` ∈ `casual | sick | paid | unpaid`.
+
+- `201` — `data` is the created `LeaveResource` (status `pending`, `total_days`
+  computed from the inclusive span).
+- `422` — validation failure, including an overlap with an existing pending/
+  approved leave (error on `start_date`):
+  ```json
+  {
+    "success": false,
+    "message": "The given data was invalid.",
+    "errors": { "start_date": ["You already have a pending or approved leave overlapping these dates."] }
+  }
+  ```
+
 ## Stubbed endpoints (pending core modules)
 
-Routed and Sanctum-protected so the surface is discoverable, but they return
-`501` until their owning modules land (Steps 6–8). Permission middleware will be
-attached as each module is implemented.
+Routed and Sanctum-protected so the surface is discoverable, but returns `501`
+until its owning module lands. Permission middleware will be attached when it is
+implemented.
 
 | Method | Path | Pending module |
 |--------|------|----------------|
-| `GET`  | `/api/attendance`     | Attendance (Step 6) |
-| `POST` | `/api/attendance`     | Attendance (Step 6) |
-| `POST` | `/api/leave-request`  | Leave (Step 7) |
 | `GET`  | `/api/payroll`        | Payroll (Step 8) |
 
 ## Postman

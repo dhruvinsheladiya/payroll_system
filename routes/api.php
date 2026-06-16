@@ -1,8 +1,10 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmployeeController;
+use App\Http\Controllers\Api\LeaveController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,25 +30,32 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware('permission:'.Permission::ManageEmployees->value)
         ->name('api.employees.index');
 
+    // Attendance — list own (or all, for staff) + clock in/out via the shared
+    // AttendanceService. `view own data|view reports` lets employees see their
+    // own records and staff see everyone's; the controller branches on capability.
+    Route::get('attendance', [AttendanceController::class, 'index'])
+        ->middleware('permission:'.Permission::ViewOwnData->value.'|'.Permission::ViewReports->value)
+        ->name('api.attendance.index');
+    Route::post('attendance', [AttendanceController::class, 'store'])
+        ->middleware('permission:'.Permission::MarkAttendance->value)
+        ->name('api.attendance.store');
+
+    // Leave — apply (overlap-guarded) via the shared LeaveService.
+    Route::post('leave-request', [LeaveController::class, 'store'])
+        ->middleware('permission:'.Permission::ApplyLeave->value)
+        ->name('api.leave-request.store');
+
     /*
     |----------------------------------------------------------------------
-    | Stubbed endpoints — pending core modules (Steps 6–8).
+    | Stubbed endpoint — pending core module (Step 8).
     |----------------------------------------------------------------------
-    | Routed and Sanctum-protected so the surface is discoverable, but they
-    | return 501 until the owning modules land. Permission middleware will be
-    | attached when each module is implemented.
+    | Routed and Sanctum-protected so the surface is discoverable, but returns
+    | 501 until the Payroll module lands. Permission middleware will be attached
+    | when the module is implemented.
     */
-    $notImplemented = static fn (): JsonResponse => response()->json([
+    // TODO (pending core modules): Payroll module (Step 8) — list payroll / salary slips.
+    Route::get('payroll', static fn (): JsonResponse => response()->json([
         'success' => false,
         'message' => 'This endpoint is not implemented yet.',
-    ], 501);
-
-    // TODO (pending core modules): Attendance module (Step 6) — list own/all attendance.
-    Route::get('attendance', $notImplemented)->name('api.attendance.index');
-    // TODO (pending core modules): Attendance module (Step 6) — clock in/out.
-    Route::post('attendance', $notImplemented)->name('api.attendance.store');
-    // TODO (pending core modules): Leave module (Step 7) — apply for leave (overlap-guarded).
-    Route::post('leave-request', $notImplemented)->name('api.leave-request.store');
-    // TODO (pending core modules): Payroll module (Step 8) — list payroll / salary slips.
-    Route::get('payroll', $notImplemented)->name('api.payroll.index');
+    ], 501))->name('api.payroll.index');
 });
