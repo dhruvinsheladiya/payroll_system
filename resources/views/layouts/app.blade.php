@@ -46,9 +46,19 @@
                                     <a class="nav-link" href="{{ route('attendance.me') }}">My Attendance</a>
                                 </li>
                             @endcan
+                            @can('apply leave')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('leaves.me') }}">My Leave</a>
+                                </li>
+                            @endcan
                             @can('view reports')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('attendance.index') }}">Attendance</a>
+                                </li>
+                            @endcan
+                            @can('approve leave')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('leaves.index') }}">Leaves</a>
                                 </li>
                             @endcan
                         @endauth
