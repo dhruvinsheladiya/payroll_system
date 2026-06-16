@@ -3,6 +3,8 @@
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\SalarySlipController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -37,4 +39,13 @@ Route::middleware('auth')->group(function (): void {
     Route::get('leaves', [LeaveController::class, 'index'])->name('leaves.index');
     Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
+
+    // Payroll — HR generation + listing.
+    Route::get('payrolls', [PayrollController::class, 'index'])->name('payrolls.index');
+    Route::get('payrolls/create', [PayrollController::class, 'create'])->name('payrolls.create');
+    Route::post('payrolls', [PayrollController::class, 'store'])->name('payrolls.store');
+
+    // Salary slips — employee history + authorized download (private disk).
+    Route::get('salary-slips', [SalarySlipController::class, 'index'])->name('salary-slips.index');
+    Route::get('salary-slips/{slip}/download', [SalarySlipController::class, 'download'])->name('salary-slips.download');
 });

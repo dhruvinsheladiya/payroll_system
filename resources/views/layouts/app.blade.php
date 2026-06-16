@@ -51,6 +51,11 @@
                                     <a class="nav-link" href="{{ route('leaves.me') }}">My Leave</a>
                                 </li>
                             @endcan
+                            @can('view own data')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('salary-slips.index') }}">My Salary Slips</a>
+                                </li>
+                            @endcan
                             @can('view reports')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('attendance.index') }}">Attendance</a>
@@ -59,6 +64,11 @@
                             @can('approve leave')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('leaves.index') }}">Leaves</a>
+                                </li>
+                            @endcan
+                            @can('process payroll')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('payrolls.index') }}">Payroll</a>
                                 </li>
                             @endcan
                         @endauth
