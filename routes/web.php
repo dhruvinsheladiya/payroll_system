@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SalarySlipController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,4 +52,10 @@ Route::middleware('auth')->group(function (): void {
     // Salary slips — employee history + authorized download (private disk).
     Route::get('salary-slips', [SalarySlipController::class, 'index'])->name('salary-slips.index');
     Route::get('salary-slips/{slip}/download', [SalarySlipController::class, 'download'])->name('salary-slips.download');
+
+    // Reports (HR/Admin) — search, whitelisted sort, pagination.
+    Route::get('reports/attendance', [ReportController::class, 'attendance'])->name('reports.attendance');
+    Route::get('reports/payroll', [ReportController::class, 'payroll'])->name('reports.payroll');
+    Route::get('reports/departments', [ReportController::class, 'departments'])->name('reports.departments');
+    Route::get('reports/leaves', [ReportController::class, 'leaves'])->name('reports.leaves');
 });

@@ -74,6 +74,18 @@
                                     <a class="nav-link" href="{{ route('payrolls.index') }}">Payroll</a>
                                 </li>
                             @endcan
+                            @can('view reports')
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="reportsDropdown" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">Reports</a>
+                                    <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
+                                        <li><a class="dropdown-item" href="{{ route('reports.attendance') }}">Attendance</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('reports.payroll') }}">Payroll</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('reports.departments') }}">Department-wise</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('reports.leaves') }}">Leave</a></li>
+                                    </ul>
+                                </li>
+                            @endcan
                         @endauth
                     </ul>
 
