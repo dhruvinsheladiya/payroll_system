@@ -1,0 +1,160 @@
+{
+	"info": {
+		"name": "Employee Payroll & Attendance API",
+		"description": "REST API for the Employee Payroll & Attendance Management System.\n\nAuth: Sanctum bearer tokens. Run **Auth / Login** first — its test script saves the returned token into the `{{token}}` environment variable, which every other request uses automatically.\n\nAll responses use a consistent envelope:\n- Success: `{ \"success\": true, \"message\": ..., \"data\": ... }`\n- Error:   `{ \"success\": false, \"message\": ..., \"errors\": {...} }` (errors only on 422)\n\nSend `Accept: application/json` on every request so auth/validation failures render as JSON.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Auto-save the issued token for subsequent requests.",
+									"pm.test('login succeeded', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var json = pm.response.json();",
+									"if (json && json.data && json.data.token) {",
+									"    pm.environment.set('token', json.data.token);",
+									"    console.log('Saved token to environment.');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"hr.riya@payroll.test\",\n    \"password\": \"password\",\n    \"device_name\": \"postman\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "login" ]
+						},
+						"description": "Validates credentials and returns a Sanctum bearer token plus the user identity. 422 on validation failure, 401 on bad credentials."
+					}
+				}
+			]
+		},
+		{
+			"name": "Employees",
+			"item": [
+				{
+					"name": "List Employees",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/employees?per_page=15&search=",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "employees" ],
+							"query": [
+								{ "key": "per_page", "value": "15" },
+								{ "key": "search", "value": "", "description": "Code / name / email" },
+								{ "key": "department", "value": "", "description": "Department id", "disabled": true }
+							]
+						},
+						"description": "Paginated list of active employees, wrapped in EmployeeResource. Requires the `manage employees` permission (HR Manager / Super Admin). Uses the `{{token}}` saved by Login."
+					}
+				}
+			]
+		},
+		{
+			"name": "Stubbed (pending core modules)",
+			"description": "Routed and Sanctum-protected, but return HTTP 501 until their owning modules (Steps 6–8) are implemented.",
+			"item": [
+				{
+					"name": "Get Attendance (501)",
+					"request": {
+						"method": "GET",
+						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"url": {
+							"raw": "{{base_url}}/api/attendance",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "attendance" ]
+						}
+					}
+				},
+				{
+					"name": "Mark Attendance (501)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": {
+							"raw": "{{base_url}}/api/attendance",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "attendance" ]
+						}
+					}
+				},
+				{
+					"name": "Leave Request (501)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": {
+							"raw": "{{base_url}}/api/leave-request",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "leave-request" ]
+						}
+					}
+				},
+				{
+					"name": "Get Payroll (501)",
+					"request": {
+						"method": "GET",
+						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"url": {
+							"raw": "{{base_url}}/api/payroll",
+							"host": [ "{{base_url}}" ],
+							"path": [ "api", "payroll" ]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000"
+		}
+	]
+}
