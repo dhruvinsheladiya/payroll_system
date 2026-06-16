@@ -31,16 +31,10 @@ Route::middleware('auth')->group(function (): void {
 
     Route::resource('employees', EmployeeController::class);
 
-    // Attendance — employee self-service (clock in/out + own history) and HR listing.
-    Route::get('attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
-    Route::post('attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clock-in');
-    Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
+    // Attendance — HR listing (all employees).
     Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
 
-    // Leave — employee self-service (apply + own history) and HR review/approval.
-    Route::get('leaves/me', [LeaveController::class, 'me'])->name('leaves.me');
-    Route::get('leaves/create', [LeaveController::class, 'create'])->name('leaves.create');
-    Route::post('leaves', [LeaveController::class, 'store'])->name('leaves.store');
+    // Leave — HR review/approval.
     Route::get('leaves', [LeaveController::class, 'index'])->name('leaves.index');
     Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
@@ -50,9 +44,21 @@ Route::middleware('auth')->group(function (): void {
     Route::get('payrolls/create', [PayrollController::class, 'create'])->name('payrolls.create');
     Route::post('payrolls', [PayrollController::class, 'store'])->name('payrolls.store');
 
-    // Salary slips — employee history + authorized download (private disk).
-    Route::get('salary-slips', [SalarySlipController::class, 'index'])->name('salary-slips.index');
+    // Salary-slip download (HR all, employee own — authorized per slip, private disk).
     Route::get('salary-slips/{slip}/download', [SalarySlipController::class, 'download'])->name('salary-slips.download');
+
+    // Employee self-service — requires an employee profile (graceful redirect otherwise).
+    Route::middleware('employee.profile')->group(function (): void {
+        Route::get('attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
+        Route::post('attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clock-in');
+        Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
+
+        Route::get('leaves/me', [LeaveController::class, 'me'])->name('leaves.me');
+        Route::get('leaves/create', [LeaveController::class, 'create'])->name('leaves.create');
+        Route::post('leaves', [LeaveController::class, 'store'])->name('leaves.store');
+
+        Route::get('salary-slips', [SalarySlipController::class, 'index'])->name('salary-slips.index');
+    });
 
     // Reports (HR/Admin) — search, whitelisted sort, pagination.
     Route::get('reports/attendance', [ReportController::class, 'attendance'])->name('reports.attendance');

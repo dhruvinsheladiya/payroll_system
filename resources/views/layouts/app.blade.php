@@ -31,6 +31,7 @@
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
                         @auth
+                            @php($navUser = auth()->user())
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
                             </li>
@@ -44,21 +45,18 @@
                                     <a class="nav-link" href="{{ route('employees.archived') }}">Archived</a>
                                 </li>
                             @endcan
-                            @can('mark attendance')
+                            {{-- Self-service: only for users who actually have an employee profile. --}}
+                            @if ($navUser?->hasEmployeeProfile())
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('attendance.me') }}">My Attendance</a>
                                 </li>
-                            @endcan
-                            @can('apply leave')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('leaves.me') }}">My Leave</a>
                                 </li>
-                            @endcan
-                            @can('view own data')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('salary-slips.index') }}">My Salary Slips</a>
                                 </li>
-                            @endcan
+                            @endif
                             @can('view reports')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('attendance.index') }}">Attendance</a>

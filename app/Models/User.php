@@ -80,6 +80,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Whether this user has an employment profile (employees only). HR managers
+     * and Super Admins have none — used to gate self-service features, since
+     * they may hold the underlying permissions without a profile.
+     */
+    public function hasEmployeeProfile(): bool
+    {
+        return $this->employee !== null;
+    }
+
+    /**
      * HR managers and super admins are "staff" with elevated privileges.
      */
     public function isStaff(): bool

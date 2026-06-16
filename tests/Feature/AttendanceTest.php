@@ -140,9 +140,10 @@ class AttendanceTest extends TestCase
 
         $this->actingAs($employee->user)->get(route('attendance.index'))->assertForbidden();
 
-        // HR can view the listing; HR cannot use the employee self-service screen.
+        // HR can view the listing; HR has no profile, so the self-service screen
+        // gracefully redirects to the dashboard instead of a raw 403.
         $hr = $this->hrUser();
         $this->actingAs($hr)->get(route('attendance.index'))->assertOk();
-        $this->actingAs($hr)->get(route('attendance.me'))->assertForbidden();
+        $this->actingAs($hr)->get(route('attendance.me'))->assertRedirect(route('dashboard'));
     }
 }
