@@ -23,7 +23,7 @@ class AttendanceController extends Controller
 
         $employee = $request->user()->employee;
 
-        $today = $employee->attendances()->whereDate('date', Carbon::today())->first();
+        $today = $employee->attendances()->with('sessions')->whereDate('date', Carbon::today())->first();
 
         $history = $employee->attendances()
             ->when($request->filled('from'), fn ($q) => $q->whereDate('date', '>=', $request->date('from')))

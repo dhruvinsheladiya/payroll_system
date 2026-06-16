@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\AttendanceStatus;
 use App\Models\Employee;
+use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -11,29 +12,34 @@ class CloseAttendanceCommand extends Command
 {
     protected $signature = 'attendance:close {--date= : Date to close (YYYY-MM-DD), defaults to today}';
 
-    protected $description = 'Close the day: mark no-shows Absent and dangling open records Half Day';
+    protected $description = 'Close the day: close dangling open sessions, finalize summaries, mark no-shows Absent';
 
-    public function handle(): int
+    public function handle(AttendanceService $service): int
     {
         $date = $this->option('date')
             ? Carbon::parse($this->option('date'))->startOfDay()
             : Carbon::today();
 
-        $absent = 0;
-        $halfDay = 0;
+        // Close open sessions at "now" for today, or the end of the target day
+        // when finalizing a past date.
+        $closeAt = $date->isToday() ? Carbon::now() : $date->copy()->endOfDay();
 
-        Employee::active()->chunkById(200, function ($employees) use ($date, &$absent, &$halfDay): void {
+        $absent = 0;
+        $closed = 0;
+
+        Employee::active()->chunkById(200, function ($employees) use ($service, $date, $closeAt, &$absent, &$closed): void {
             foreach ($employees as $employee) {
-                $attendance = $employee->attendances()->whereDate('date', $date)->first();
+                $attendance = $employee->attendances()
+                    ->whereDate('date', $date)
+                    ->with('sessions')
+                    ->first();
 
                 if ($attendance) {
-                    // Dangling open record (clocked in, never clocked out) → Half Day.
-                    if ($attendance->clock_in && ! $attendance->clock_out) {
-                        $attendance->update([
-                            'status' => AttendanceStatus::HalfDay,
-                            'remarks' => 'Auto-closed: no clock-out',
-                        ]);
-                        $halfDay++;
+                    // Dangling open session (clocked in, never clocked out) → close
+                    // it and recompute the day's summary from the now-complete set.
+                    if ($attendance->isOpen()) {
+                        $service->closeDanglingSession($attendance, $closeAt);
+                        $closed++;
                     }
 
                     continue;
@@ -54,7 +60,8 @@ class CloseAttendanceCommand extends Command
                 $employee->attendances()->create([
                     'date' => $date->toDateString(),
                     'status' => AttendanceStatus::Absent,
-                    'total_hours' => 0,
+                    'total_work_minutes' => 0,
+                    'total_break_minutes' => 0,
                     'overtime_hours' => 0,
                     'late_minutes' => 0,
                     'remarks' => 'Auto-marked absent',
@@ -63,7 +70,7 @@ class CloseAttendanceCommand extends Command
             }
         });
 
-        $this->info("Attendance closed for {$date->toDateString()}: {$absent} marked Absent, {$halfDay} marked Half Day.");
+        $this->info("Attendance closed for {$date->toDateString()}: {$absent} marked Absent, {$closed} dangling session(s) closed.");
 
         return self::SUCCESS;
     }

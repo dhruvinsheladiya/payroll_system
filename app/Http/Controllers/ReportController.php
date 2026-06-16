@@ -50,7 +50,7 @@ class ReportController extends Controller
             'employee' => 'users.name',
             'code' => 'employees.employee_code',
             'status' => 'attendances.status',
-            'hours' => 'attendances.total_hours',
+            'hours' => 'attendances.total_work_minutes',
             'overtime' => 'attendances.overtime_hours',
         ], 'date', 'desc');
 

@@ -48,18 +48,22 @@ class LeaveService
             ]);
 
             foreach (CarbonPeriod::create($leave->start_date, $leave->end_date) as $day) {
-                Attendance::updateOrCreate(
+                $attendance = Attendance::updateOrCreate(
                     ['employee_id' => $leave->employee_id, 'date' => $day->toDateString()],
                     [
                         'status' => AttendanceStatus::Leave,
-                        'clock_in' => null,
-                        'clock_out' => null,
-                        'total_hours' => 0,
+                        'first_in' => null,
+                        'last_out' => null,
+                        'total_work_minutes' => 0,
+                        'total_break_minutes' => 0,
                         'overtime_hours' => 0,
                         'late_minutes' => 0,
                         'remarks' => "On approved leave #{$leave->id}",
                     ],
                 );
+
+                // Drop any sessions so the Leave summary stays consistent.
+                $attendance->sessions()->delete();
             }
 
             // NOTE (Step 11): the leave-status-change Observer records the

@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    $hm = fn (int $minutes) => intdiv($minutes, 60).'h '.str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT).'m';
+@endphp
+
 @section('content')
 <div class="container">
     <h1 class="h3 mb-3">Attendance Report</h1>
@@ -43,7 +47,8 @@
                         <th><x-sort-header column="code" label="Code" :sort="$sort" /></th>
                         <th><x-sort-header column="employee" label="Employee" :sort="$sort" /></th>
                         <th>Department</th>
-                        <th class="text-end"><x-sort-header column="hours" label="Hours" :sort="$sort" /></th>
+                        <th class="text-end"><x-sort-header column="hours" label="Work" :sort="$sort" /></th>
+                        <th class="text-end">Break</th>
                         <th class="text-end"><x-sort-header column="overtime" label="OT" :sort="$sort" /></th>
                         <th><x-sort-header column="status" label="Status" :sort="$sort" /></th>
                     </tr>
@@ -55,12 +60,13 @@
                             <td><code>{{ $row->employee->employee_code }}</code></td>
                             <td>{{ $row->employee->user->name }}</td>
                             <td>{{ $row->employee->department->name }}</td>
-                            <td class="text-end">{{ $row->total_hours }}</td>
+                            <td class="text-end">{{ $hm($row->total_work_minutes) }}</td>
+                            <td class="text-end">{{ $hm($row->total_break_minutes) }}</td>
                             <td class="text-end">{{ $row->overtime_hours }}</td>
                             <td><span class="badge bg-{{ $row->status->color() }}">{{ $row->status->label() }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">No attendance records match your filters.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">No attendance records match your filters.</td></tr>
                     @endforelse
                 </tbody>
             </table>

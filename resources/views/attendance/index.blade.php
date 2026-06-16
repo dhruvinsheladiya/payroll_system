@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    $hm = fn (int $minutes) => intdiv($minutes, 60).'h '.str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT).'m';
+@endphp
+
 @section('content')
 <div class="container">
     <h1 class="h3 mb-3">Attendance Records</h1>
@@ -29,9 +33,10 @@
                         <th>Date</th>
                         <th>Employee</th>
                         <th>Department</th>
-                        <th>Clock In</th>
-                        <th>Clock Out</th>
-                        <th class="text-end">Hours</th>
+                        <th>First In</th>
+                        <th>Last Out</th>
+                        <th class="text-end">Work</th>
+                        <th class="text-end">Break</th>
                         <th class="text-end">Late</th>
                         <th class="text-end">OT</th>
                         <th>Status</th>
@@ -46,15 +51,16 @@
                                 {{ $row->employee->user->name }}
                             </td>
                             <td>{{ $row->employee->department->name }}</td>
-                            <td>{{ $row->clock_in?->format('h:i A') ?? '—' }}</td>
-                            <td>{{ $row->clock_out?->format('h:i A') ?? '—' }}</td>
-                            <td class="text-end">{{ $row->total_hours }}</td>
+                            <td>{{ $row->first_in?->format('h:i A') ?? '—' }}</td>
+                            <td>{{ $row->last_out?->format('h:i A') ?? '—' }}</td>
+                            <td class="text-end">{{ $hm($row->total_work_minutes) }}</td>
+                            <td class="text-end">{{ $hm($row->total_break_minutes) }}</td>
                             <td class="text-end">{{ $row->late_minutes }}</td>
                             <td class="text-end">{{ $row->overtime_hours }}</td>
                             <td><span class="badge bg-{{ $row->status->color() }}">{{ $row->status->label() }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="text-center text-muted py-4">No attendance records found.</td></tr>
+                        <tr><td colspan="10" class="text-center text-muted py-4">No attendance records found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

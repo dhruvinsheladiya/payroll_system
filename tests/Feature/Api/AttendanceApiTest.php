@@ -79,7 +79,7 @@ class AttendanceApiTest extends TestCase
         $response->assertOk()
             ->assertJson(['success' => true, 'message' => 'Attendance retrieved.'])
             ->assertJsonStructure([
-                'data' => [['id', 'date', 'status', 'total_hours', 'late_minutes', 'overtime_hours']],
+                'data' => [['id', 'date', 'status', 'total_work_minutes', 'total_break_minutes', 'late_minutes', 'overtime_hours']],
                 'links',
                 'meta' => ['current_page', 'per_page', 'total'],
             ]);
@@ -114,17 +114,35 @@ class AttendanceApiTest extends TestCase
         $employee = $this->makeEmployee();
         $token = $this->token($employee->user);
 
+        // An open session reads as Present.
         $this->withToken($token)->postJson('/api/attendance', ['action' => 'in'])
             ->assertCreated()
             ->assertJson(['success' => true, 'message' => 'Clocked in.'])
-            ->assertJsonPath('data.status', AttendanceStatus::Present->value);
+            ->assertJsonPath('data.status', AttendanceStatus::Present->value)
+            ->assertJsonPath('data.is_open', true);
 
         $this->withToken($token)->postJson('/api/attendance', ['action' => 'out'])
             ->assertCreated()
             ->assertJson(['success' => true, 'message' => 'Clocked out.'])
-            ->assertJsonStructure(['data' => ['clock_in', 'clock_out', 'total_hours']]);
+            ->assertJsonPath('data.is_open', false)
+            ->assertJsonStructure(['data' => ['first_in', 'last_out', 'total_work_minutes', 'total_break_minutes']]);
 
-        $this->assertNotNull($employee->attendances()->first()->clock_out);
+        $this->assertNotNull($employee->attendances()->first()->last_out);
+    }
+
+    public function test_clock_out_then_in_again_opens_a_new_session(): void
+    {
+        $employee = $this->makeEmployee();
+        $token = $this->token($employee->user);
+
+        // Clocking out does not finalize the day — a later clock-in is allowed.
+        $this->withToken($token)->postJson('/api/attendance', ['action' => 'in'])->assertCreated();
+        $this->withToken($token)->postJson('/api/attendance', ['action' => 'out'])->assertCreated();
+        $this->withToken($token)->postJson('/api/attendance', ['action' => 'in'])
+            ->assertCreated()
+            ->assertJsonPath('data.is_open', true);
+
+        $this->assertSame(2, $employee->attendances()->first()->sessions()->count());
     }
 
     public function test_double_clock_in_is_rejected_with_422(): void
@@ -136,16 +154,16 @@ class AttendanceApiTest extends TestCase
 
         $this->withToken($token)->postJson('/api/attendance', ['action' => 'in'])
             ->assertStatus(422)
-            ->assertExactJson(['success' => false, 'message' => 'You have already clocked in today.']);
+            ->assertExactJson(['success' => false, 'message' => 'You are already clocked in.']);
     }
 
-    public function test_clock_out_without_clock_in_is_rejected_with_422(): void
+    public function test_clock_out_without_open_session_is_rejected_with_422(): void
     {
         $employee = $this->makeEmployee();
 
         $this->withToken($this->token($employee->user))->postJson('/api/attendance', ['action' => 'out'])
             ->assertStatus(422)
-            ->assertExactJson(['success' => false, 'message' => 'You need to clock in before clocking out.']);
+            ->assertExactJson(['success' => false, 'message' => 'You are not currently clocked in.']);
     }
 
     public function test_clock_action_is_validated(): void

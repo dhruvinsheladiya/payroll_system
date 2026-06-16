@@ -73,7 +73,7 @@ class PayrollTest extends TestCase
             $employee->attendances()->create([
                 'date' => $date,
                 'status' => AttendanceStatus::Present,
-                'total_hours' => 9,
+                'total_work_minutes' => 540,
                 'overtime_hours' => 5,
                 'late_minutes' => 0,
             ]);

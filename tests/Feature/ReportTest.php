@@ -56,7 +56,7 @@ class ReportTest extends TestCase
         $e->attendances()->create([
             'date' => $date,
             'status' => AttendanceStatus::Present,
-            'total_hours' => 8,
+            'total_work_minutes' => 480,
             'overtime_hours' => 0,
             'late_minutes' => 0,
         ]);
