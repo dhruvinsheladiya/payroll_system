@@ -1,0 +1,13 @@
+// Bootstrap 5 — basic front-end for the Payroll & Attendance system.
+// Override Bootstrap variables here before the import if needed.
+
+@import 'bootstrap/scss/bootstrap';
+
+body {
+    background-color: #f5f6fa;
+}
+
+.navbar-laravel {
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
