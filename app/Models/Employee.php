@@ -111,4 +111,22 @@ class Employee extends Model
     {
         return $query->where('is_active', true);
     }
+
+    /** Search by employee code, or the linked user's name/email. */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($term): void {
+            $q->where('employee_code', 'like', "%{$term}%")
+                ->orWhereHas('user', function (Builder $u) use ($term): void {
+                    $u->where('name', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%");
+                });
+        });
+    }
 }

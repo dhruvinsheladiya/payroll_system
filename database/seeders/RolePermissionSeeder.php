@@ -22,6 +22,7 @@ class RolePermissionSeeder extends Seeder
             UserRole::SuperAdmin->value => PermissionEnum::values(),
             UserRole::HrManager->value => [
                 PermissionEnum::ManageEmployees->value,
+                PermissionEnum::ArchiveEmployees->value,
                 PermissionEnum::ApproveLeave->value,
                 PermissionEnum::RejectLeave->value,
                 PermissionEnum::ProcessPayroll->value,

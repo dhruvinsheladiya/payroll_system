@@ -42,11 +42,11 @@ class RbacTest extends TestCase
         $this->assertTrue($admin->can(Permission::ManageHrManagers->value));
         $this->assertTrue($admin->can(Permission::ProcessPayroll->value));
 
-        // HR: management set, but NOT archive / manage HR managers.
+        // HR: management set (incl. archive), but NOT manage HR managers.
         $this->assertTrue($hr->can(Permission::ManageEmployees->value));
+        $this->assertTrue($hr->can(Permission::ArchiveEmployees->value));
         $this->assertTrue($hr->can(Permission::ProcessPayroll->value));
         $this->assertTrue($hr->can(Permission::ViewReports->value));
-        $this->assertFalse($hr->can(Permission::ArchiveEmployees->value));
         $this->assertFalse($hr->can(Permission::ManageHrManagers->value));
 
         // Employee: self-service only.
@@ -73,9 +73,9 @@ class RbacTest extends TestCase
         $this->actingAs($admin)->get('/_rbac/manage')->assertOk();
         $this->actingAs($employee)->get('/_rbac/manage')->assertForbidden();
 
-        // archive employees: only super admin
+        // archive employees: HR + admin allowed, employee forbidden
         $this->actingAs($admin)->get('/_rbac/archive')->assertOk();
-        $this->actingAs($hr)->get('/_rbac/archive')->assertForbidden();
+        $this->actingAs($hr)->get('/_rbac/archive')->assertOk();
         $this->actingAs($employee)->get('/_rbac/archive')->assertForbidden();
     }
 

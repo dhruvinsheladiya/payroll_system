@@ -37,7 +37,8 @@ MySQL database dump, Postman collection, and README.
 
 - `super_admin` — seeded **manually** (never registerable). Manage HR managers + employees, view
   company reports, **archive employees**.
-- `hr_manager` — manage employees, approve/reject leave, process payroll, generate slips, reports.
+- `hr_manager` — manage employees (incl. archive/restore), approve/reject leave, process payroll,
+  generate slips, reports.
 - `employee` — mark attendance, apply for leave, view attendance history, view/download salary slips.
 
 Public self-registration is **disabled/gated** — nobody self-assigns salary/department. HR
@@ -55,9 +56,10 @@ onboarding is the canonical employee-create path.
   - There is **no `users.role` column**. The `UserRole` enum (`super_admin`, `hr_manager`,
     `employee`) is the canonical list of role *names*; the `Permission` enum is the canonical
     list of granular permissions. Both are seeded into spatie by `RolePermissionSeeder`.
-  - Roles → permissions: **super_admin** = all; **hr_manager** = manage employees, approve/reject
-    leave, process payroll, generate slips, view reports; **employee** = mark attendance, apply
-    leave, view own data.
+  - Roles → permissions: **super_admin** = all; **hr_manager** = manage employees, archive
+    employees, approve/reject leave, process payroll, generate slips, view reports;
+    **employee** = mark attendance, apply leave, view own data.
+    (Archive was originally super-admin-only; widened to HR by decision in Step 5.)
   - Permissions/roles use the **`web` guard** (also covers Sanctum API — the model's default guard).
   - **All authorization is permission-based** via Policies/Gates: `@can('permission')` in views,
     `$this->authorize(...)` in controllers, and route middleware `permission:` / `role:`

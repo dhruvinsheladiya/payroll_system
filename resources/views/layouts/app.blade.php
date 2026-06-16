@@ -30,7 +30,18 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
-
+                        @auth
+                            @can('manage employees')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('employees.index') }}">Employees</a>
+                                </li>
+                            @endcan
+                            @can('archive employees')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('employees.archived') }}">Archived</a>
+                                </li>
+                            @endcan
+                        @endauth
                     </ul>
 
                     <!-- Right Side Of Navbar -->
@@ -73,6 +84,9 @@
         </nav>
 
         <main class="py-4">
+            <div class="container">
+                @include('partials.alerts')
+            </div>
             @yield('content')
         </main>
     </div>
