@@ -31,6 +31,9 @@
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
                         @auth
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
+                            </li>
                             @can('manage employees')
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ route('employees.index') }}">Employees</a>

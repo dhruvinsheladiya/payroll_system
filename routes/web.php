@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PayrollController;
@@ -14,9 +15,11 @@ Route::get('/', function () {
 // Public self-registration is disabled — employees are onboarded by HR only.
 Auth::routes(['register' => false]);
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-
 Route::middleware('auth')->group(function (): void {
+    // Role-aware dashboard (login lands here).
+    Route::get('/home', [DashboardController::class, 'index'])->name('home');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     // Archive views/actions are declared before the resource so /archived is not
     // captured by the {employee} wildcard; restore binds the soft-deleted model.
     Route::get('employees/archived', [EmployeeController::class, 'archived'])->name('employees.archived');
