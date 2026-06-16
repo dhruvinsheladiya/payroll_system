@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\EmployeeController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,10 @@ Route::middleware('auth')->group(function (): void {
         ->name('employees.restore');
 
     Route::resource('employees', EmployeeController::class);
+
+    // Attendance — employee self-service (clock in/out + own history) and HR listing.
+    Route::get('attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
+    Route::post('attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clock-in');
+    Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
+    Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
 });

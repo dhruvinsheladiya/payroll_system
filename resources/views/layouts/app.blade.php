@@ -41,6 +41,16 @@
                                     <a class="nav-link" href="{{ route('employees.archived') }}">Archived</a>
                                 </li>
                             @endcan
+                            @can('mark attendance')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('attendance.me') }}">My Attendance</a>
+                                </li>
+                            @endcan
+                            @can('view reports')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('attendance.index') }}">Attendance</a>
+                                </li>
+                            @endcan
                         @endauth
                     </ul>
 
