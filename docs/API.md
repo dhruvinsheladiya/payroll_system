@@ -4,8 +4,9 @@ Sanctum-token REST API for the Employee Payroll & Attendance Management System.
 Authorization mirrors the web layer exactly — the **same spatie permissions and
 Policies** apply to API routes.
 
-> This document covers the API surface implemented so far (Step 12). The full
-> project README (Step 13) supersedes/links this once written.
+> This documents the complete REST API surface (Step 12): login, employees,
+> attendance, leave, and payroll. The full project README (Step 13)
+> supersedes/links this once written.
 
 ## Conventions
 
@@ -183,15 +184,59 @@ Request:
   }
   ```
 
-## Stubbed endpoints (pending core modules)
+### `GET /api/payroll` — `auth:sanctum` + permission `view own data` OR `view reports` OR `process payroll`
 
-Routed and Sanctum-protected so the surface is discoverable, but returns `501`
-until its owning module lands. Permission middleware will be attached when it is
-implemented.
+Paginated `PayrollResource`, read **straight from the stored snapshot** — the API
+never recomputes salary or attendance.
 
-| Method | Path | Pending module |
-|--------|------|----------------|
-| `GET`  | `/api/payroll`        | Payroll (Step 8) |
+- An **employee** sees only their own payroll records.
+- **Staff** (`process payroll` / `view reports` — HR Manager / Super Admin) see
+  every employee's records, each with a nested `employee` block, and may narrow
+  to one person with `employee_id`.
+
+Query params: `year`, `month` (period), `employee_id` (staff only), `per_page`
+(default `15`).
+
+`200` response (staff view, truncated):
+```json
+{
+  "data": [
+    {
+      "id": 7,
+      "year": 2026,
+      "month": 5,
+      "status": "completed",
+      "earnings": {
+        "basic_salary": "50000.00",
+        "house_allowance": "5000.00",
+        "travel_allowance": "2000.00",
+        "overtime_amount": "0.00"
+      },
+      "deductions": {
+        "leave_deduction": "0.00",
+        "tax_amount": "0.00",
+        "other_deductions": "0.00"
+      },
+      "net_salary": "57000.00",
+      "attendance_summary": {
+        "payable_days": 22, "present_days": 22, "absent_days": 0, "half_days": 0,
+        "leave_days": 0, "unpaid_leave_days": 0, "overtime_hours": "0.00", "late_count": 0
+      },
+      "processed_at": "2026-06-01T08:00:00+00:00",
+      "notes": null,
+      "employee": { "id": 3, "employee_code": "EMP-0003", "name": "Rahul Mehta" },
+      "slip": { "slip_number": "SLIP-2026-05-EMP-0003", "generated_at": "2026-06-01T08:00:05+00:00" }
+    }
+  ],
+  "links": { "…": "…" },
+  "meta": { "current_page": 1, "per_page": 15, "total": 1 },
+  "success": true,
+  "message": "Payroll retrieved."
+}
+```
+
+> The slip's file path/disk stay server-side; the API exposes only slip metadata.
+> Slip download remains a web-layer concern.
 
 ## Postman
 

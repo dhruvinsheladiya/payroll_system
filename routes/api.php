@@ -5,7 +5,7 @@ use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmployeeController;
 use App\Http\Controllers\Api\LeaveController;
-use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Api\PayrollController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -45,17 +45,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware('permission:'.Permission::ApplyLeave->value)
         ->name('api.leave-request.store');
 
-    /*
-    |----------------------------------------------------------------------
-    | Stubbed endpoint — pending core module (Step 8).
-    |----------------------------------------------------------------------
-    | Routed and Sanctum-protected so the surface is discoverable, but returns
-    | 501 until the Payroll module lands. Permission middleware will be attached
-    | when the module is implemented.
-    */
-    // TODO (pending core modules): Payroll module (Step 8) — list payroll / salary slips.
-    Route::get('payroll', static fn (): JsonResponse => response()->json([
-        'success' => false,
-        'message' => 'This endpoint is not implemented yet.',
-    ], 501))->name('api.payroll.index');
+    // Payroll — list own (or all, for staff) from the stored snapshot. Staff
+    // (process payroll / view reports) see everyone and may filter by
+    // employee_id; employees see only their own. year/month narrow the period.
+    Route::get('payroll', [PayrollController::class, 'index'])
+        ->middleware('permission:'.Permission::ViewOwnData->value.'|'.Permission::ViewReports->value.'|'.Permission::ProcessPayroll->value)
+        ->name('api.payroll.index');
 });
