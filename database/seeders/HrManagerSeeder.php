@@ -21,14 +21,15 @@ class HrManagerSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->hrManagers as $hr) {
-            User::firstOrCreate(
+            $user = User::firstOrCreate(
                 ['email' => $hr['email']],
                 [
                     'name' => $hr['name'],
                     'password' => 'password',
-                    'role' => UserRole::HrManager,
                 ],
             );
+
+            $user->syncRoles(UserRole::HrManager->value);
         }
     }
 }

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\EmploymentType;
-use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
@@ -28,7 +27,6 @@ class SchemaRelationshipsTest extends TestCase
             'name' => 'Test '.$email,
             'email' => $email,
             'password' => 'password',
-            'role' => UserRole::Employee,
         ]);
 
         return Employee::create([
@@ -74,7 +72,6 @@ class SchemaRelationshipsTest extends TestCase
 
         // Bidirectional relationships
         $this->assertSame($employee->user->id, $employee->user_id);
-        $this->assertInstanceOf(UserRole::class, $employee->user->role);
         $this->assertTrue($employee->department->employees->contains($employee));
         $this->assertTrue($employee->designation->employees->contains($employee));
         $this->assertSame($employee->id, $employee->user->employee->id);

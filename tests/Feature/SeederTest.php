@@ -25,17 +25,17 @@ class SeederTest extends TestCase
         // Super Admin: seeded manually, has NO employee profile
         $admin = User::where('email', 'admin@payroll.test')->first();
         $this->assertNotNull($admin);
-        $this->assertSame(UserRole::SuperAdmin, $admin->role);
+        $this->assertTrue($admin->hasRole(UserRole::SuperAdmin->value));
         $this->assertNull($admin->employee);
 
         // HR managers: users without an employee profile
-        $hrManagers = User::where('role', UserRole::HrManager)->get();
+        $hrManagers = User::role(UserRole::HrManager->value)->get();
         $this->assertCount(2, $hrManagers);
         $hrManagers->each(fn (User $u) => $this->assertNull($u->employee));
 
         // Employees: each is a user (role employee) + profile
         $this->assertSame(15, Employee::count());
-        $this->assertSame(15, User::where('role', UserRole::Employee)->count());
+        $this->assertSame(15, User::role(UserRole::Employee->value)->count());
     }
 
     public function test_super_admin_password_login_credentials_are_hashed(): void

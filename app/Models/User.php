@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -25,7 +26,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
     ];
 
     /**
@@ -48,7 +48,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => UserRole::class,
         ];
     }
 
@@ -60,19 +59,24 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    // --- Role convenience helpers -----------------------------------------
+    // Authorization decisions go through permissions (@can / authorize());
+    // these helpers exist only for UX (dashboard routing, labels) and resolve
+    // through spatie using the canonical UserRole enum — no inline strings.
+
     public function isSuperAdmin(): bool
     {
-        return $this->role === UserRole::SuperAdmin;
+        return $this->hasRole(UserRole::SuperAdmin->value);
     }
 
     public function isHrManager(): bool
     {
-        return $this->role === UserRole::HrManager;
+        return $this->hasRole(UserRole::HrManager->value);
     }
 
     public function isEmployee(): bool
     {
-        return $this->role === UserRole::Employee;
+        return $this->hasRole(UserRole::Employee->value);
     }
 
     /**
@@ -80,6 +84,6 @@ class User extends Authenticatable
      */
     public function isStaff(): bool
     {
-        return in_array($this->role, [UserRole::SuperAdmin, UserRole::HrManager], true);
+        return $this->hasAnyRole([UserRole::SuperAdmin->value, UserRole::HrManager->value]);
     }
 }

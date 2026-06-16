@@ -61,8 +61,9 @@ class EmployeeSeeder extends Seeder
                     'name' => $row['name'],
                     'email' => $email,
                     'password' => 'password',
-                    'role' => UserRole::Employee,
                 ]);
+
+                $user->assignRole(UserRole::Employee->value);
 
                 Employee::create([
                     'user_id' => $user->id,

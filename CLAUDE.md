@@ -18,6 +18,7 @@ MySQL database dump, Postman collection, and README.
 | PHP | **8.2** (8.2.12 local) |
 | Database | **MySQL 8** |
 | Auth scaffolding | `laravel/ui` → `php artisan ui bootstrap --auth` (**NOT** Breeze/Jetstream) |
+| Authorization | **spatie/laravel-permission** (roles + granular permissions) |
 | API auth | **Laravel Sanctum** |
 | PDF | **barryvdh/laravel-dompdf** (salary slips) |
 | Frontend | Basic **Bootstrap**, Vite + npm asset build |
@@ -44,14 +45,25 @@ onboarding is the canonical employee-create path.
 
 ## 4. Architecture rules (NON-NEGOTIABLE)
 
-- **Identity/profile split.** `users` = login identity + a `role` column. `employees` = employment
-  profile with a one-to-one `user_id`. HR/Super Admin are users **without** an employee profile.
+- **Identity/profile split.** `users` = login identity. `employees` = employment profile with a
+  one-to-one `user_id`. HR/Super Admin are users **without** an employee profile.
   **Archive (soft delete) acts on the employee profile, NEVER the login.**
 - **Backed PHP enums in plain string columns** (no DB ENUM columns), cast in models:
   `UserRole`, `EmploymentType`, `AttendanceStatus`, `LeaveType`, `LeaveStatus`, `PayrollStatus`.
 - **HR onboarding** creates user + employee profile in **one DB transaction**.
-- **RBAC** = `role` column + a route **middleware alias** (e.g. `role:hr_manager`) + **Policies**.
-  Apply the **same authorization to web AND API** routes.
+- **RBAC = spatie/laravel-permission** is the single source of truth for authorization.
+  - There is **no `users.role` column**. The `UserRole` enum (`super_admin`, `hr_manager`,
+    `employee`) is the canonical list of role *names*; the `Permission` enum is the canonical
+    list of granular permissions. Both are seeded into spatie by `RolePermissionSeeder`.
+  - Roles → permissions: **super_admin** = all; **hr_manager** = manage employees, approve/reject
+    leave, process payroll, generate slips, view reports; **employee** = mark attendance, apply
+    leave, view own data.
+  - Permissions/roles use the **`web` guard** (also covers Sanctum API — the model's default guard).
+  - **All authorization is permission-based** via Policies/Gates: `@can('permission')` in views,
+    `$this->authorize(...)` in controllers, and route middleware `permission:` / `role:`
+    (spatie aliases registered in `bootstrap/app.php`). **No inline role-string comparisons.**
+    `User::isSuperAdmin()/isHrManager()/isStaff()` exist for UX only and resolve via spatie.
+  - Apply the **same authorization to web AND API** routes.
 - **Thin controllers.** Business logic lives in **Service/Action** classes.
 - **All validation in Form Request** classes. **All API output through API Resources.**
 - **Polymorphic `audit_logs`** (auditable morph, `old_values` json, `new_values` json, `user_id`,
@@ -119,7 +131,7 @@ configured slip storage disk, `app.timezone` set.
 2. Migrations, models, relationships (`users`, `employees`, `departments`, `designations`,
    `attendance`, `leaves`, `payrolls`, `salary_slips`, `audit_logs`).
 3. Seeders: Super Admin (manual), departments, designations, sample HR + employees.
-4. RBAC: role middleware + Policies (web + API).
+4. RBAC: spatie roles + permissions, Policies/Gates, middleware (web + API).
 5. Employee module: CRUD, auto-code, soft-delete archive/restore.
 6. Attendance: clock in/out + auto hours/late/overtime + status; nightly close command.
 7. Leave: apply (overlap-guarded) + HR approve/reject + attendance write-through.

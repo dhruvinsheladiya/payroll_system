@@ -19,8 +19,10 @@ class SmokeTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('Login');
     }
 
-    public function test_register_page_loads(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $this->get('/register')->assertOk()->assertSee('Register');
+        // Employees are onboarded by HR only — the register route is removed.
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [])->assertNotFound();
     }
 }

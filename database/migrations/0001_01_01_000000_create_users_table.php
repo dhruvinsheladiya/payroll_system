@@ -17,8 +17,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            // Login identity role (UserRole backed enum stored as string).
-            $table->string('role')->default(\App\Enums\UserRole::Employee->value)->index();
+            // Authorization is owned by spatie/laravel-permission (roles + permissions),
+            // not a column here. UserRole enum remains the canonical list of role names.
             $table->rememberToken();
             $table->timestamps();
         });

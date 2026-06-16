@@ -14,13 +14,14 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@payroll.test'],
             [
                 'name' => 'Super Admin',
                 'password' => 'password',
-                'role' => UserRole::SuperAdmin,
             ],
         );
+
+        $admin->syncRoles(UserRole::SuperAdmin->value);
     }
 }
