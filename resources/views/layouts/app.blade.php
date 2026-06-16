@@ -83,6 +83,8 @@
                                         <li><a class="dropdown-item" href="{{ route('reports.payroll') }}">Payroll</a></li>
                                         <li><a class="dropdown-item" href="{{ route('reports.departments') }}">Department-wise</a></li>
                                         <li><a class="dropdown-item" href="{{ route('reports.leaves') }}">Leave</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="{{ route('audit-logs.index') }}">Audit Log</a></li>
                                     </ul>
                                 </li>
                             @endcan

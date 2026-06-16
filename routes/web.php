@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
@@ -58,4 +59,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('reports/payroll', [ReportController::class, 'payroll'])->name('reports.payroll');
     Route::get('reports/departments', [ReportController::class, 'departments'])->name('reports.departments');
     Route::get('reports/leaves', [ReportController::class, 'leaves'])->name('reports.leaves');
+
+    // Audit log — read-only trail (HR/Admin).
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });

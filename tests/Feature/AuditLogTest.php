@@ -128,4 +128,12 @@ class AuditLogTest extends TestCase
 
         $this->assertSame(0, AuditLog::count());
     }
+
+    public function test_audit_viewer_is_gated_to_staff(): void
+    {
+        $employee = $this->makeEmployee();
+
+        $this->actingAs($this->hr)->get(route('audit-logs.index'))->assertOk();
+        $this->actingAs($employee->user)->get(route('audit-logs.index'))->assertForbidden();
+    }
 }
